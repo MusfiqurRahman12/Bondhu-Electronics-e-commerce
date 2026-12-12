@@ -1,0 +1,325 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String   @id @default(cuid())
+  name            String
+  email           String   @unique
+  phone           String?
+  passwordHash    String
+  role            String   @default("CUSTOMER") // ADMIN | MANAGER | CUSTOMER
+  isActive        Boolean  @default(true)
+  permissionsJson String   @default("{}")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  orders       Order[]
+  reviews      Review[]
+  usedProducts UsedProduct[]
+}
+
+model Category {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String?
+  imageUrl    String?
+  iconName    String   @default("Package")
+  parentId    String?
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  parent       Category?     @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  children     Category[]    @relation("CategoryHierarchy")
+  products     Product[]     @relation("PrimaryCategory")
+  subProducts  Product[]     @relation("SubCategory")
+  usedProducts UsedProduct[]
+}
+
+model Brand {
+  id            String  @id @default(cuid())
+  name          String
+  slug          String  @unique
+  logoUrl       String?
+  tagline       String?
+  showInMarquee Boolean @default(true)
+  sortOrder     Int     @default(0)
+  isActive      Boolean @default(true)
+
+  products Product[]
+}
+
+model Product {
+  id               String   @id @default(cuid())
+  name             String
+  slug             String   @unique
+  sku              String   @unique
+  brandId          String
+  categoryId       String
+  subcategoryId    String?
+  shortDescription String   @default("")
+  description      String   @default("")
+  price            Int
+  compareAtPrice   Int?
+  costPrice        Int?
+  stock            Int      @default(0)
+  warrantyText     String   @default("1 Year Official Brand Warranty")
+  emiEligible      Boolean  @default(true)
+  emiMonths        Int      @default(12)
+  isFeatured       Boolean  @default(false)
+  featuredOrder    Int      @default(100)
+  isActive         Boolean  @default(true)
+  isArchived       Boolean  @default(false)
+  specsJson        String   @default("[]")
+  videoUrl         String?
+  videoPosterUrl   String?
+  ratingAvg        Float    @default(5.0)
+  reviewCount      Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  brand       Brand            @relation(fields: [brandId], references: [id])
+  category    Category         @relation("PrimaryCategory", fields: [categoryId], references: [id])
+  subcategory Category?        @relation("SubCategory", fields: [subcategoryId], references: [id], onDelete: SetNull)
+  images      ProductImage[]
+  variants    ProductVariant[]
+  reviews     Review[]
+  heroSlides  HeroSlide[]
+  orderItems  OrderItem[]
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  url       String
+  alt       String  @default("")
+  sortOrder Int     @default(0)
+  isPrimary Boolean @default(false)
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model ProductVariant {
+  id             String  @id @default(cuid())
+  productId      String
+  attributeName  String  @default("Variant")
+  label          String
+  sku            String
+  price          Int
+  compareAtPrice Int?
+  stock          Int     @default(0)
+  imageUrl       String?
+  sortOrder      Int     @default(0)
+  isActive       Boolean @default(true)
+
+  product    Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  orderItems OrderItem[]
+}
+
+model HeroSlide {
+  id        String  @id @default(cuid())
+  title     String
+  subtitle  String  @default("")
+  badgeText String  @default("FEATURED")
+  ctaLabel  String  @default("Shop Now")
+  ctaHref   String  @default("/products")
+  imageUrl  String
+  productId String?
+  sortOrder Int     @default(0)
+  isActive  Boolean @default(true)
+
+  product Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+}
+
+model SliderConfig {
+  id                   String   @id @default(cuid())
+  key                  String   @unique // HERO_SLIDER | FEATURED_SLIDER
+  autoRotate           Boolean  @default(true)
+  intervalMs           Int      @default(4500)
+  transitionType       String   @default("slide") // slide | fade | zoom-fade
+  transitionDurationMs Int      @default(500)
+  pauseOnHover         Boolean  @default(true)
+  loop                 Boolean  @default(true)
+  updatedAt            DateTime @updatedAt
+}
+
+model ServiceVideo {
+  id             String   @id @default(cuid())
+  title          String
+  subtitle       String   @default("")
+  youtubeUrl     String
+  youtubeId      String
+  posterImageUrl String?
+  category       String   @default("REPAIR") // REPAIR | HOME_PICKUP | INSTALLATION | SHOWROOM
+  sortOrder      Int      @default(0)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+}
+
+model ServiceRequest {
+  id               String   @id @default(cuid())
+  ticketNumber     String   @unique
+  customerName     String
+  phone            String
+  serviceMode      String   @default("HOME_REPAIR") // HOME_REPAIR | MIRPUR_PICKUP | SHOWROOM_DROP
+  applianceType    String
+  brandName        String   @default("")
+  modelInfo        String   @default("")
+  issueDescription String
+  mirpurArea       String   @default("")
+  address          String
+  preferredDate    String
+  preferredSlot    String   @default("Morning (10 AM - 1 PM)")
+  status           String   @default("PENDING") // PENDING | CONFIRMED | TECHNICIAN_ASSIGNED | PICKED_UP | IN_REPAIR | COMPLETED | CANCELLED
+  estimatedCost    Int?
+  adminNotes       String   @default("")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model Order {
+  id              String   @id @default(cuid())
+  orderNumber     String   @unique
+  userId          String?
+  customerName    String
+  customerPhone   String
+  customerEmail   String   @default("")
+  division        String   @default("Dhaka")
+  district        String   @default("Dhaka")
+  area            String   @default("Mirpur")
+  address         String
+  deliveryNote    String   @default("")
+  subtotal        Int
+  discountAmount  Int      @default(0)
+  deliveryFee     Int      @default(0)
+  totalAmount     Int
+  couponCode      String?
+  paymentMethod   String   // VISA | MASTERCARD | BANGLA_QR | COD
+  paymentStatus   String   @default("PENDING") // PENDING | PENDING_VERIFICATION | PARTIAL_PAID | PAID | FAILED | REFUNDED
+  orderStatus     String   @default("PENDING") // PENDING | CONFIRMED | PACKED | SHIPPED | DELIVERED | CANCELLED
+  hasUsedItems    Boolean  @default(false)
+  advancePercent  Int?
+  paidAmount      Int      @default(0)
+  dueOnDelivery   Int      @default(0)
+  advanceMethod   String?  // VISA | MASTERCARD | BANGLA_QR (when COD + partial advance)
+  tranId          String   @unique
+  qrTrxId         String?
+  qrSenderNote    String?
+  gatewayDataJson String   @default("{}")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user  User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  items OrderItem[]
+}
+
+model OrderItem {
+  id            String  @id @default(cuid())
+  orderId       String
+  itemType      String  @default("NEW") // NEW | USED
+  productId     String?
+  usedProductId String?
+  variantId     String?
+  productName   String
+  variantLabel  String?
+  imageUrl      String  @default("")
+  unitPrice     Int
+  quantity      Int
+  lineTotal     Int
+
+  order       Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product     Product?        @relation(fields: [productId], references: [id])
+  usedProduct UsedProduct?    @relation(fields: [usedProductId], references: [id])
+  variant     ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+}
+
+model UsedProduct {
+  id                   String    @id @default(cuid())
+  productName          String
+  slug                 String    @unique
+  modelName            String
+  categoryId           String
+  conditionGrade       String    @default("Good") // Like New | Good | Fair | Needs Minor Repair
+  conditionDescription String
+  askingPrice          Int
+  isNegotiable         Boolean   @default(true)
+  stock                Int       @default(1)
+  sellerName           String
+  sellerPhone          String
+  sellerId             String?
+  createdByRole        String    @default("CUSTOMER") // CUSTOMER | ADMIN | MANAGER
+  status               String    @default("PENDING_APPROVAL") // PENDING_APPROVAL | ACTIVE | PAUSED | SOLD | EXPIRED | ARCHIVED
+  staffNotes           String    @default("")
+  expiryDays           Int?
+  expiresAt            DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  category   Category           @relation(fields: [categoryId], references: [id])
+  seller     User?              @relation(fields: [sellerId], references: [id], onDelete: SetNull)
+  images     UsedProductImage[]
+  orderItems OrderItem[]
+}
+
+model UsedProductImage {
+  id            String @id @default(cuid())
+  usedProductId String
+  url           String
+  sortOrder     Int    @default(0)
+
+  usedProduct UsedProduct @relation(fields: [usedProductId], references: [id], onDelete: Cascade)
+}
+
+model Review {
+  id                 String   @id @default(cuid())
+  productId          String
+  userId             String?
+  authorName         String
+  rating             Int
+  title              String   @default("")
+  comment            String
+  isVerifiedPurchase Boolean  @default(false)
+  adminReply         String?
+  isApproved         Boolean  @default(true)
+  createdAt          DateTime @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user    User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+}
+
+model Coupon {
+  id             String    @id @default(cuid())
+  code           String    @unique
+  discountType   String    @default("PERCENT") // PERCENT | FIXED
+  discountValue  Int
+  minOrderAmount Int       @default(0)
+  maxDiscount    Int?
+  isActive       Boolean   @default(true)
+  expiresAt      DateTime?
+}
+
+model SiteSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String
+  actorName  String
+  actorRole  String
+  action     String
+  entityType String
+  entityId   String   @default("")
+  details    String   @default("")
+  createdAt  DateTime @default(now())
+}

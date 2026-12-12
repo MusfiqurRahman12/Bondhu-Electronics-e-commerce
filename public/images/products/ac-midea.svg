@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <rect width="800" height="600" fill="#F7F8FA"/>
+  <ellipse cx="400" cy="515" rx="230" ry="18" fill="#E5E7EB" opacity="0.7"/>
+  
+  <rect x="120" y="175" width="560" height="155" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="3"/>
+  <rect x="136" y="192" width="528" height="92" rx="8" fill="#F8FAFC"/>
+  <rect x="140" y="296" width="520" height="18" rx="4" fill="#1E293B"/>
+  <line x1="150" y1="305" x2="650" y2="305" stroke="#475569" stroke-width="2"/>
+  <rect x="592" y="212" width="56" height="26" rx="6" fill="#0F172A"/>
+  <text x="620" y="230" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="14" fill="#38BDF8">16°C</text>
+  <rect x="156" y="212" width="88" height="22" rx="4" fill="#0284C7"/>
+  <text x="200" y="227" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="10" fill="#FFFFFF">MIDEA SPLIT</text>
+  <path d="M210 340 Q220 385 190 420" stroke="#38BDF8" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 6" opacity="0.65"/>
+  <path d="M400 340 Q410 390 385 430" stroke="#38BDF8" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 6" opacity="0.65"/>
+  <path d="M590 340 Q600 385 570 420" stroke="#38BDF8" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 6" opacity="0.65"/>
+
+</svg>
