@@ -51,3 +51,154 @@
     display: none !important;
   }
 }
+
+/* BRE Brand Loader Animations (matches HyperFrames BRE Logo Loader) */
+@property --bre-ring-progress {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+html[data-bre-splash="done"] #bre-splash-root {
+  display: none !important;
+}
+
+@keyframes bre-ring-appear {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes bre-logo-resolve {
+  0% {
+    opacity: 0.35;
+    transform: scale(0.94);
+    filter: blur(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0px);
+  }
+}
+
+@keyframes bre-meta-in {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0px);
+  }
+}
+
+@keyframes bre-orbit-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes bre-route-sweep {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes bre-route-orbit-lead {
+  0% {
+    transform: rotate(126deg);
+  }
+  100% {
+    transform: rotate(486deg);
+  }
+}
+
+@keyframes bre-disc-pulse {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.045);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes bre-pulse-wave {
+  0% {
+    opacity: 0.52;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.36);
+  }
+}
+
+.bre-conic-mask {
+  -webkit-mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - var(--bre-ring-thick, 5px)),
+    #000 calc(100% - var(--bre-ring-thick, 5px) + 1px)
+  );
+  mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - var(--bre-ring-thick, 5px)),
+    #000 calc(100% - var(--bre-ring-thick, 5px) + 1px)
+  );
+}
+
+.bre-loader-ring-wrap {
+  animation: bre-ring-appear 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.bre-loader-logo {
+  animation: bre-logo-resolve 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.bre-loader-meta {
+  animation: bre-meta-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+}
+
+.bre-route-ring {
+  animation: bre-route-sweep 1.25s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
+}
+
+.bre-route-orbit {
+  animation: bre-route-orbit-lead 1.25s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
+}
+
+.bre-pulse-wave-active {
+  animation: bre-pulse-wave 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.bre-disc-pulse-active {
+  animation: bre-disc-pulse 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bre-loader-ring-wrap,
+  .bre-loader-logo,
+  .bre-loader-meta,
+  .bre-route-ring,
+  .bre-route-orbit,
+  .bre-pulse-wave-active,
+  .bre-disc-pulse-active {
+    animation: none !important;
+  }
+}

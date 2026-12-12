@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/components/CartContext";
+import { BreSplashOverlay } from "@/components/store/BreSplashOverlay";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -36,7 +37,16 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.variable} ${jakarta.variable}`} suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{if(sessionStorage.getItem('bre_splash_seen')==='1'||window.matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.dataset.breSplash='done';}}catch(e){}",
+          }}
+        />
+      </head>
       <body className="font-sans antialiased bg-white text-bre-ink" suppressHydrationWarning>
+        <BreSplashOverlay />
         <CartProvider>{children}</CartProvider>
       </body>
     </html>
